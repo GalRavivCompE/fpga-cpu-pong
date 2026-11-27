@@ -1,6 +1,6 @@
 # Running an ISA program in Python
 
-**Status: assembled and executed in the Python model only.** This is not RTL or an FPGA result. The simulator currently supports 12 of the 30 candidate instructions: `SET_LOW`, `SET_HIGH`, `DUPE`, `ADD`, `ADD_CONST`, `READ`, `READ_BYTE`, `WRITE`, `IF_EQ`, `GHOST`, `REPEAT`, and `HALT`.
+**Status: all 30 candidate instructions are supported in the Python simulator and assembler.** The list example exercises RAM and counted control flow. Hardware verification is a separate milestone.
 
 Run from the repository root:
 
@@ -22,4 +22,25 @@ The demo's `write_word()` calls **set up RAM before execution**. They are analog
 
 Only Python's standard library is used: `pathlib.Path` reads the `.asm` file, and `unittest` runs tests. `bytearray`, `int.from_bytes()`, and `int.to_bytes()` are built into Python. The assembler imports no library. `from cpu import CPU` and `from assembler import assemble` import our own neighboring files.
 
-The next step is to run **a program you write** through this simulator, then extend instructions or diagnostics based on what that program needs. The HDL CPU can later execute the same encoded words and compare results against this Python model.
+## Run your own program
+
+Save assembly in a file such as `my_program.asm` and run this from the repo root.
+
+```sh
+PYTHONPATH=simulator python3 - <<'PY'
+from pathlib import Path
+from assembler import assemble
+from cpu import CPU
+
+cpu = CPU(assemble(Path("my_program.asm").read_text()))
+cpu.run()
+print("FAIL" if cpu.failed else "HALT")
+print("R1 =", cpu.read_reg(1))
+PY
+```
+
+Use `cpu.write_word(address, value)` before `run()` if the program needs starting data. The model uses RAM only. Peripheral addresses will depend on the hardware design.
+
+`HALT` and `FAIL` both stop at their own PC. `FAIL` returns normally with `cpu.failed` set. An ISA fault stops execution, records the message in `cpu.fault`, and raises an exception. Reaching the Python step limit also raises an exception, with the CPU state left available for inspection or continued stepping.
+
+The HDL CPU can later run the same encoded words and compare its results against this Python model.

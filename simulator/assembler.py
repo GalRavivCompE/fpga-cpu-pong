@@ -1,15 +1,33 @@
-"""Small two-pass assembler for the simulator's implemented ISA subset.
+"""Small two-pass assembler for the candidate ISA.
 
 Pass 1 records label addresses. Pass 2 encodes instructions and converts
-GHOST/REPEAT label targets to instruction counts. This is not a full assembler.
+GHOST/REPEAT label targets to instruction counts.
 """
 
 OPCODES = {
     "SET_LOW": 0x01, "SET_HIGH": 0x02, "DUPE": 0x03, "ADD": 0x04,
-    "ADD_CONST": 0x09, "READ": 0x20, "READ_BYTE": 0x21,
-    "WRITE": 0x22, "IF_EQ": 0x28, "GHOST": 0x30,
-    "REPEAT": 0x31, "HALT": 0x35,
+    "SUB": 0x05, "MUL": 0x06, "DIV": 0x07, "MOD": 0x08, "ADD_CONST": 0x09,
+    "AND": 0x10, "OR": 0x11, "XOR": 0x12, "NOT": 0x13,
+    "LSHIFT": 0x14, "RSHIFT": 0x15, "RSHIFT_SIGN": 0x16,
+    "READ": 0x20, "READ_BYTE": 0x21, "WRITE": 0x22,
+    "IF_EQ": 0x28, "IF_NE": 0x29, "IF_GT": 0x2A, "IF_UGT": 0x2B,
+    "GHOST": 0x30, "REPEAT": 0x31, "LEAP": 0x32, "CALL": 0x33,
+    "COUNT": 0x34, "HALT": 0x35, "FAIL": 0x36,
 }
+
+THREE_REGISTERS = ("ADD", "SUB", "MUL", "DIV", "MOD", "AND", "OR", "XOR",
+                   "LSHIFT", "RSHIFT", "RSHIFT_SIGN")
+TWO_REGISTERS = ("DUPE", "NOT", "CALL")
+ONE_REGISTER = ("LEAP", "COUNT")
+CONDITIONS = ("IF_EQ", "IF_NE", "IF_GT", "IF_UGT")
+OPERAND_COUNTS = {
+    "SET_LOW": 2, "SET_HIGH": 2, "ADD_CONST": 3,
+    "READ": 2, "READ_BYTE": 2, "WRITE": 2,
+    "GHOST": 1, "REPEAT": 1, "HALT": 0, "FAIL": 0,
+}
+OPERAND_COUNTS.update(dict.fromkeys(THREE_REGISTERS + CONDITIONS, 3))
+OPERAND_COUNTS.update(dict.fromkeys(TWO_REGISTERS, 2))
+OPERAND_COUNTS.update(dict.fromkeys(ONE_REGISTER, 1))
 
 
 def _register(token):
@@ -62,12 +80,7 @@ def assemble(source):
                         if operand_text else [])
             if mnemonic not in OPCODES:
                 raise ValueError(f"unsupported instruction {mnemonic!r}")
-            expected = {
-                "SET_LOW": 2, "SET_HIGH": 2, "DUPE": 2, "ADD": 3,
-                "ADD_CONST": 3, "READ": 2, "READ_BYTE": 2,
-                "WRITE": 2, "IF_EQ": 3, "GHOST": 1,
-                "REPEAT": 1, "HALT": 0,
-            }[mnemonic]
+            expected = OPERAND_COUNTS[mnemonic]
             if len(operands) != expected:
                 raise ValueError(f"{mnemonic} needs {expected} operand(s)")
 
@@ -75,7 +88,7 @@ def assemble(source):
             if mnemonic in ("SET_LOW", "SET_HIGH"):
                 word |= _register(operands[0]) << 21
                 word |= _number(operands[1], 0, 65535)
-            elif mnemonic == "ADD":
+            elif mnemonic in THREE_REGISTERS:
                 word |= _register(operands[0]) << 21
                 word |= _register(operands[1]) << 16
                 word |= _register(operands[2]) << 11
@@ -86,10 +99,12 @@ def assemble(source):
             elif mnemonic in ("READ", "READ_BYTE", "WRITE"):
                 word |= _register(operands[0]) << 21
                 word |= _address_register(operands[1]) << 16
-            elif mnemonic == "DUPE":
+            elif mnemonic in TWO_REGISTERS:
                 word |= _register(operands[0]) << 21
                 word |= _register(operands[1]) << 16
-            elif mnemonic == "IF_EQ":
+            elif mnemonic in ONE_REGISTER:
+                word |= _register(operands[0]) << 21
+            elif mnemonic in CONDITIONS:
                 word |= _register(operands[0]) << 21
                 word |= _register(operands[1]) << 16
                 word |= _number(operands[2], 0, 65535)

@@ -42,6 +42,10 @@ The public repository at [GalRavivCompE/fpga-cpu-pong](https://github.com/GalRav
 
 **Status:** Python simulation only. Added a 1,024-byte byte-addressed data RAM, the `READ`, `READ_BYTE`, `WRITE`, `IF_EQ`, `GHOST`, `REPEAT`, `ADD`, and `SET_HIGH` operations, and a small two-pass assembler. The length-prefixed list program sums `[7, 12, 5]` to 24 and halts; tests also cover empty and one-item lists, 32-bit wraparound, little-endian byte reads, and bad alignment. Reproduce with the commands in [running an ISA program in Python](../simulation/list-sum.md). The simulator now covers 12 of 30 candidate instructions. No RTL or FPGA result exists.
 
+## 2026-11-27 — complete Python instruction coverage
+
+**Status:** Python simulation. The assembler and simulator support all 30 candidate instructions. The 13 tests cover the list loop, signed division and remainder, large shifts, signed and unsigned conditions, call and return, and fault handling. The list demo still sums `[7, 12, 5]` to 24. The [Python run guide](../simulation/list-sum.md) includes commands for running the tests and trying a custom program. Peripheral mapping and RTL verification remain hardware milestones.
+
 ## Milestone entry template
 
 Template for future milestone entries:

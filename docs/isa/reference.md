@@ -1,6 +1,6 @@
 # Instruction set reference (draft)
 
-**Status: candidate ISA, partly simulated.** Six-bit opcode IDs and field positions are assigned. A [Python simulator and small assembler](../simulation/list-sum.md) execute 12 of the 30 instructions, including the list-summing loop; the others remain unimplemented proposals. No RTL or FPGA implementation exists. See the [example programs](examples.md), [decision log](../project/decisions.md), and [ISA comparisons](comparisons.md) for context.
+**Status: candidate ISA implemented in Python.** The [simulator and assembler](../simulation/list-sum.md) support all 30 instructions. RTL and FPGA verification are future milestones. See the [example programs](examples.md), [decision log](../project/decisions.md), and [ISA comparisons](comparisons.md) for context.
 
 ## Machine and notation
 
@@ -247,4 +247,4 @@ Each `IF_*` instruction has syntax `IF_* src1, src2, N`. If its comparison is tr
 
 ## Example programs and related decisions
 
-The [examples](examples.md) show a list-summing loop and a button-to-output program. Both are **assembly sketches**, not assembled or tested programs. See the [comparisons](comparisons.md) for design tradeoffs against Astro8 and RISC-V.
+The [examples](examples.md) include a list-summing loop verified in Python and a button-to-output sketch for future hardware. See the [comparisons](comparisons.md) for design tradeoffs against Astro8 and RISC-V.

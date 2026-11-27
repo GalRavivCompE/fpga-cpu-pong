@@ -1,6 +1,6 @@
 # ISA comparisons
 
-**Status: design review, not implementation evidence.** This page compares the current [instruction reference](reference.md) with [Astro8](https://sam-astro.github.io/Astro8-Computer/docs/Architecture/Instruction%20Set.html) and [RISC-V RV32I](https://docs.riscv.org/reference/isa/v20240411/unpriv/rv32.html). The external names and opcode IDs describe those machines, not ours. Our candidate has assigned opcode IDs but no working implementation.
+**Status: ISA design review.** This page compares the current [instruction reference](reference.md) with [Astro8](https://sam-astro.github.io/Astro8-Computer/docs/Architecture/Instruction%20Set.html) and [RISC-V RV32I](https://docs.riscv.org/reference/isa/v20240411/unpriv/rv32.html). The candidate ISA runs in a [Python reference model](../simulation/list-sum.md).
 
 ## Astro8
 
@@ -42,4 +42,4 @@ RV32I is a useful comparison for general-purpose software, though compatibility 
 3. Would a proposed opcode materially improve a real program or the first board demonstration?
 4. What extra RTL, decoding, and tests would it require?
 
-The first concrete experiments should be a list loop, a button-to-LED program, and a small function call. If those expose a recurring cost, revisit the remaining options in the table. `COUNT` and variable-distance shifts are **designed only**; no implementation has been verified.
+The Python tests exercise the list loop, function calls, `COUNT`, and variable-distance shifts. A button-to-LED program is a future hardware experiment. If these programs expose a recurring cost, revisit the remaining options in the table.

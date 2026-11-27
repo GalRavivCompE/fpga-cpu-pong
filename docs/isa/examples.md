@@ -1,6 +1,6 @@
 # Example programs (design sketches)
 
-**Status: list-summing example assembled and run in Python; other examples remain sketches.** These programs use the current [instruction reference](reference.md) to test whether the proposed ISA is practical to program. The small assembler supports the list example and a subset of instructions; no example has run in RTL or on a board. Programs start after reset, when registers and PC are zero.
+**Status: list-summing example verified in Python.** The other examples are sketches. The assembler supports all instructions in the [candidate ISA](reference.md). The button example needs a peripheral memory map. Programs start after reset with zeroed registers and PC.
 
 ## Sum a length-prefixed list
 

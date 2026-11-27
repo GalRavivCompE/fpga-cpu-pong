@@ -4,7 +4,7 @@ I'm designing a custom CPU, building it on an FPGA, and using software running o
 
 ## Current status
 
-**A list-summing ISA program runs in a Python simulator; no RTL or FPGA CPU exists yet.** The candidate ISA has 32-bit values and instructions, 30 proposed operations, and 32 register codes: `R0` always reads as zero and `R1`–`R31` are writable. Six-bit opcode values and instruction fields are documented. The simulator executes 12 instructions, including RAM access and counted control flow; the other 18 operations remain design proposals. The register-file circuit, FPGA board, HDL, tools, and display method have not been chosen.
+**The Python simulator and assembler support all 30 instructions in the candidate ISA.** The ISA uses 32-bit values and instructions, with `R0` fixed at zero and `R1`–`R31` writable. The Python model includes data RAM and can run programs such as the list-summing loop. The hardware implementation is planned.
 
 ## Project documents
 
@@ -20,7 +20,7 @@ I'm designing a custom CPU, building it on an FPGA, and using software running o
 
 ## First milestones
 
-1. Use the Python simulator to test programs written for the candidate ISA; extend its instruction subset as real programs need it.
+1. Use the Python simulator to test assembly programs and record reference results for the hardware.
 2. Choose a board and toolchain, implement a small CPU subset, and verify it in HDL simulation.
 3. Run a CPU self-check on the board with an observable result such as an LED or serial output.
 4. Add memory-mapped input and output, then run game rules as CPU software. Add a display if the board, time, and interest support it.
