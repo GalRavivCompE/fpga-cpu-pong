@@ -1,30 +1,32 @@
-# FPGA CPU Pong
+# Custom 32-bit ISA and CPU Simulator
 
-I'm designing a custom CPU, building it on an FPGA, and using software running on that CPU to control a simple interactive game. My main goal is to **learn how the CPU works**. This public repository records decisions, experiments, mistakes, and results as I go.
+I designed a 32-bit instruction set architecture (ISA) to learn how a CPU executes software, from the bits that encode an instruction to the register or memory location it changes. The Python assembler and simulator support all 30 instructions. My hardware goal is to run a game such as Pong on an FPGA, with the game logic written in my assembly language.
 
-## Current status
+## Run the list-sum demo
 
-**The Python simulator and assembler support all 30 instructions in the candidate ISA.** The ISA uses 32-bit values and instructions, with `R0` fixed at zero and `R1`–`R31` writable. The Python model includes data RAM and can run programs such as the list-summing loop. The hardware implementation is planned.
+From the repository root, run these commands with Python 3. Both use only the standard library.
 
-## Project documents
+```sh
+python3 simulator/list_sum.py
+python3 -m unittest discover -s simulator -v
+```
 
-| Read this | For |
-| --- | --- |
-| [Instruction reference](docs/isa/reference.md) | The proposed syntax and behavior of each instruction |
-| [Example programs](docs/isa/examples.md) | Small assembly sketches that exercise the ISA |
-| [First simulator slice](docs/simulation/first-slice.md) | How to run and understand the first executable program |
-| [List program in simulation](docs/simulation/list-sum.md) | Assemble and run a loop using RAM |
-| [ISA comparisons](docs/isa/comparisons.md) | Tradeoffs against Astro8 and RISC-V |
-| [Decision log](docs/project/decisions.md) | Chosen, provisional, excluded, and open design choices |
-| [Progress log](docs/project/progress.md) | What has actually been tested and learned |
+The demo loads a list length and three values into simulated RAM, then executes the [assembly program](simulator/list_sum.asm). The program reads one word at a time, accumulates the sum in register R1, and halts. Its output is:
 
-## First milestones
+```text
+List: [7, 12, 5]
+Sum in R1: 24
+Stopped at byte PC: 44
+```
 
-1. Use the Python simulator to test assembly programs and record reference results for the hardware.
-2. Choose a board and toolchain, implement a small CPU subset, and verify it in HDL simulation.
-3. Run a CPU self-check on the board with an observable result such as an LED or serial output.
-4. Add memory-mapped input and output, then run game rules as CPU software. Add a display if the board, time, and interest support it.
+## How the design works
 
-The CPU software will update paddle and ball state, collisions, and scores. Supporting hardware may handle physical input, video timing, and drawing from software-written state. Each milestone should record a prediction, a reproducible test, the observed result, and what I learned. Proposed features stay labeled as proposals until they work in simulation or on a board.
+- **Instruction encoding.** Each 32-bit instruction has a 6-bit opcode. Five-bit register fields select among 32 registers. R0 always reads as zero. [ISA reference](docs/isa/reference.md)
+- **Control flow.** A conditional can skip a fixed number of instructions. In the list loop, `IF_EQ R3, R0, 1` lets the following `GHOST done` execute when the remaining count reaches zero. Otherwise the CPU skips the jump and processes another item. [Loop walkthrough](docs/simulation/list-sum.md)
+- **Assembly and execution.** The assembler records labels on its first pass and encodes instructions on its second. The simulator fetches those words using a byte-addressed program counter and provides a separate byte-addressed data RAM. [Assembler](simulator/assembler.py) · [Simulator](simulator/cpu.py)
 
-[Public repository](https://github.com/GalRavivCompE/fpga-cpu-pong)
+The 13 automated tests exercise cases including empty lists, arithmetic wraparound, signed division, byte order, and a function call that uses the same register for its target and return address. [Instruction tests](simulator/test_full_isa.py) · [Memory and list tests](simulator/test_list_sum.py)
+
+## Hardware milestone
+
+The next milestone is to implement a CPU subset in HDL and compare its instruction trace with the Python model. FPGA execution, memory-mapped buttons and LEDs, and the game are planned. The [decision log](docs/project/decisions.md) records the architecture tradeoffs, and the [progress log](docs/project/progress.md) tracks what has run.
