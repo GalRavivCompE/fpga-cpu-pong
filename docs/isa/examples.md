@@ -1,6 +1,6 @@
 # Example programs (design sketches)
 
-**Status: list-summing example verified in Python.** The other examples are sketches. The assembler supports all instructions in the [candidate ISA](reference.md). The button example needs a peripheral memory map. Programs start after reset with zeroed registers and PC.
+**Status: list-summing example verified in Python.** The other examples are sketches. The assembler supports all instructions in the [candidate ISA](reference.md). The button example needs a peripheral memory map. The Python model initializes registers to zero. These examples also work with arbitrary initial values in R1–R31.
 
 ## Sum a length-prefixed list
 
@@ -8,7 +8,7 @@ Data memory at address 256 holds the number of elements. Elements begin at addre
 
 ```text
 DUPE R1, R0             ; sum = zero
-SET_LOW R2, 256         ; address of the list length
+ADD_CONST R2, R0, 256   ; address of the list length
 READ R3, [R2]           ; remaining element count
 ADD_CONST R2, R2, 4     ; address of the first element
 loop:
@@ -34,7 +34,7 @@ SET_LOW R2, 0
 SET_HIGH R2, 0xFFFF    ; R2 = input address 0xFFFF0000
 SET_LOW R3, 4
 SET_HIGH R3, 0xFFFF    ; R3 = output address 0xFFFF0004
-SET_LOW R4, 1          ; mask for button bit 0
+ADD_CONST R4, R0, 1    ; mask for button bit 0
 loop:
 READ R1, [R2]
 AND R1, R1, R4
@@ -49,12 +49,12 @@ This loop does not reach `HALT` during normal operation. A future board test can
 Suppose data memory contains the 32-bit word `0x44332211` at byte address 256. With little-endian layout, address 257 holds `0x22`.
 
 ```text
-SET_LOW R2, 257
+ADD_CONST R2, R0, 257
 READ_BYTE R1, [R2]     ; R1 = 0x00000022
 HALT
 ```
 
-This is a design sketch. It assumes the upper half of R2 is zero after reset; otherwise `SET_HIGH R2, 0` is also needed. A simulator should check reads at addresses 256, 257, 258, and 259, including the zero-filled upper 24 bits.
+Adding 257 to R0 initializes the entire address register. A simulator should check reads at addresses 256, 257, 258, and 259, including the zero-filled upper 24 bits.
 
 ## Calling convention remains open
 

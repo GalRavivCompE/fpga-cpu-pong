@@ -57,6 +57,8 @@ Within each row, instruction names correspond to opcode values in ascending orde
 
 ## Values and arithmetic
 
+After reset, only R0 has a guaranteed register value. Use `ADD_CONST R1, R0, -1` to initialize R1 to `0xFFFFFFFF`. Both halfword instructions accept unsigned literals from 0 through 65535 and preserve the other half.
+
 ### SET_LOW
 
 **Opcode ID:** `0x01`\
