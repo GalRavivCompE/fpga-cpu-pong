@@ -86,7 +86,9 @@ def assemble(source):
 
             word = OPCODES[mnemonic] << 26
             if mnemonic in ("SET_LOW", "SET_HIGH"):
-                word |= _register(operands[0]) << 21
+                # The old destination supplies the half we keep.
+                dst = _register(operands[0])
+                word |= (dst << 21) | (dst << 16)
                 word |= _number(operands[1], 0, 65535)
             elif mnemonic in THREE_REGISTERS:
                 word |= _register(operands[0]) << 21
@@ -97,17 +99,24 @@ def assemble(source):
                 word |= _register(operands[1]) << 16
                 word |= _number(operands[2], -32768, 32767) & 0xFFFF
             elif mnemonic in ("READ", "READ_BYTE", "WRITE"):
-                word |= _register(operands[0]) << 21
                 word |= _address_register(operands[1]) << 16
+                data_shift = 11 if mnemonic == "WRITE" else 21
+                word |= _register(operands[0]) << data_shift
+            elif mnemonic == "CALL":
+                word |= _register(operands[0]) << 16  # target
+                word |= _register(operands[1]) << 21  # link
             elif mnemonic in TWO_REGISTERS:
                 word |= _register(operands[0]) << 21
                 word |= _register(operands[1]) << 16
             elif mnemonic in ONE_REGISTER:
-                word |= _register(operands[0]) << 21
+                shift = 16 if mnemonic == "LEAP" else 21
+                word |= _register(operands[0]) << shift
             elif mnemonic in CONDITIONS:
-                word |= _register(operands[0]) << 21
-                word |= _register(operands[1]) << 16
-                word |= _number(operands[2], 0, 65535)
+                word |= _register(operands[0]) << 16
+                word |= _register(operands[1]) << 11
+                # The five high count bits occupy the unused DR field.
+                count = _number(operands[2], 0, 65535)
+                word |= ((count >> 11) << 21) | (count & 0x7FF)
             elif mnemonic in ("GHOST", "REPEAT"):
                 target = operands[0]
                 if target in labels:

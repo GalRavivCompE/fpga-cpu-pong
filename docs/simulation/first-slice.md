@@ -14,7 +14,7 @@ The sample program is stored as four 32-bit instruction words. The program count
 | PC | Assembly | Word | Expected result after execution |
 | ---: | --- | --- | --- |
 | 0 | `DUPE R1, R0` | `0x0C200000` | R1 = 0 |
-| 4 | `SET_LOW R1, 7` | `0x04200007` | R1 = 7 |
+| 4 | `SET_LOW R1, 7` | `0x04210007` | R1 = 7 |
 | 8 | `ADD_CONST R2, R1, 5` | `0x24410005` | R2 = 12 |
 | 12 | `HALT` | `0xD4000000` | CPU stops; PC stays 12 |
 

@@ -46,6 +46,10 @@ The public repository at [GalRavivCompE/fpga-cpu-pong](https://github.com/GalRav
 
 **Status:** Python simulation. The assembler and simulator support all 30 candidate instructions. The 13 tests cover the list loop, signed division and remainder, large shifts, signed and unsigned conditions, call and return, and fault handling. The list demo still sums `[7, 12, 5]` to 24. The [Python run guide](../simulation/list-sum.md) includes commands for running the tests and trying a custom program. Peripheral mapping and RTL verification remain hardware milestones.
 
+## 2026-12-18 — fixed register positions
+
+**Python simulation.** Updated the assembler, decoder and hand-encoded program. The tests check exact words, a 2049-instruction conditional skip and a call with distinct target and link registers. Older binaries need reassembly. The hardware timing impact remains open.
+
 ## Milestone entry template
 
 Template for future milestone entries:

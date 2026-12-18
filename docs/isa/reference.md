@@ -20,21 +20,28 @@
 
 ## Binary encoding (candidate v1)
 
-Every instruction is one 32-bit word. Bits 31:26 always hold a six-bit opcode. The opcode selects one of these layouts; unused bits **must be zero**, or the instruction faults. The operand field names below describe positions, not fixed hardware roles: for example, `WRITE` puts its source register in the first field.
+Each 32-bit instruction uses bits 31:26 for its opcode. The register file can always take its two read addresses from SR1 and SR2. The opcode determines which read results to use and whether to write DR. Fields marked zero must be zero or the instruction faults.
 
-| Layout | Fields below the opcode, from high bits to low bits | Instructions |
-| --- | --- | --- |
-| Three registers | 25:21 `dst`; 20:16 `src1`; 15:11 `src2`; 10:0 zero | Register arithmetic, logic, shifts |
-| Two registers | 25:21 first operand; 20:16 second operand; 15:0 zero | `DUPE`, `NOT`, `READ`, `READ_BYTE`, `WRITE`, `CALL` |
-| One register | 25:21 operand; 20:0 zero | `LEAP`, `COUNT` |
-| Two registers + 16-bit value | 25:21 first operand; 20:16 second operand; 15:0 value | `ADD_CONST`, `IF_*` |
-| One register + 16-bit value | 25:21 `dst`; 20:16 zero; 15:0 value | `SET_LOW`, `SET_HIGH` |
-| 16-bit value only | 25:16 zero; 15:0 count | `GHOST`, `REPEAT` |
-| No operands | 25:0 zero | `HALT`, `FAIL` |
+| Instructions | DR (25:21) | SR1 (20:16) | SR2 (15:11) | Low bits (10:0) |
+| --- | --- | --- | --- | --- |
+| Binary arithmetic, logic, shifts | destination | left | right | zero |
+| `DUPE`, `NOT` | destination | source | zero | zero |
+| `ADD_CONST` | destination | source | immediate[15:11] | immediate[10:0] |
+| `SET_LOW`, `SET_HIGH` | destination | same as DR | immediate[15:11] | immediate[10:0] |
+| `READ`, `READ_BYTE` | destination | address | zero | zero |
+| `WRITE` | zero | address | data | zero |
+| `IF_*` | count[15:11] | left | right | count[10:0] |
+| `GHOST`, `REPEAT` | zero | zero | count[15:11] | count[10:0] |
+| `LEAP` | zero | target | zero | zero |
+| `CALL` | link | target | zero | zero |
+| `COUNT` | destination | zero | zero | zero |
+| `HALT`, `FAIL` | zero | zero | zero | zero |
 
-For the two-register layout, bits 15:0 are zero. In layouts with a 16-bit value, bits 15:0 hold that value instead; the third-register field therefore overlaps the value field across different layouts. `ADD_CONST` sign-extends its 16-bit value, while `IF_*`, `GHOST`, and `REPEAT` treat theirs as unsigned counts. Opcode `0x00` is invalid, so an all-zero instruction word faults instead of silently acting as a no-op.
+For `ADD_CONST R3, R1, 2048` (`0x24610800`), bits 15:11 select R1 on the second read port. The ALU uses the sign-extended immediate from bits 15:0 and ignores that port. For halfword updates the assembler repeats DR in SR1 to read the old value. A mismatch faults.
 
-For example, `ADD R1, R2, R3` is `0x10221800`: opcode `0x04` in bits 31:26, R1=`1` in 25:21, R2=`2` in 20:16, and R3=`3` in 15:11. `IF_EQ R1, R0, 2` is `0xA0200002`: opcode `0x28`, R1=`1`, R0=`0`, count=`2`. These are instruction **words**; how a future ROM image serializes words into bytes remains to be specified.
+Conditions use both read ports. The decoder joins `{IR[25:21], IR[10:0]}` to recover the unsigned count. For example, `IF_EQ R1, R2, 2049` encodes as `0xA0211001`. The high five bits contribute 2048 and the low eleven contribute 1.
+
+**Encoding revision (2026-12-18).** Reassemble older programs using `SET_LOW`, `SET_HIGH`, `WRITE`, `IF_*`, `LEAP` or `CALL`. Older machine words can decode differently. Assembly syntax and opcode IDs are stable.
 
 Opcode IDs are grouped by purpose for readability. The grouping does not add hidden operations or change the fixed field positions. Unassigned codes, including `0x00`, fault in v1.
 

@@ -7,6 +7,34 @@ from cpu import CPU
 
 
 class FullISATests(unittest.TestCase):
+    def test_fixed_register_fields(self):
+        examples = {
+            "SET_LOW R1, 7": 0x0421_0007,
+            "SET_HIGH R2, 1": 0x0842_0001,
+            "ADD_CONST R3, R1, 2048": 0x2461_0800,
+            "WRITE R3, [R2]": 0x8802_1800,
+            "CALL R2, R7": 0xCCE2_0000,
+            "LEAP R7": 0xC807_0000,
+            "COUNT R7": 0xD0E0_0000,
+            "IF_EQ R1, R2, 2049": 0xA021_1001,
+        }
+        for source, expected in examples.items():
+            with self.subTest(source=source):
+                self.assertEqual(assemble(source), [expected])
+
+        # A false comparison skips 2049 instructions, crossing the split.
+        cpu = CPU([0xA021_1001] + [0xD800_0000] * 2049 + [0xD400_0000])
+        cpu.write_reg(1, 1)
+        cpu.step()
+        self.assertEqual(cpu.pc, 4 * 2050)
+
+    def test_distinct_target_and_link(self):
+        cpu = CPU(assemble("SET_LOW R2, 12\nCALL R2, R7\nHALT\nLEAP R7"))
+        cpu.run()
+        self.assertEqual(cpu.read_reg(2), 12)
+        self.assertEqual(cpu.read_reg(7), 8)
+        self.assertEqual(cpu.pc, 8)
+
     def test_arithmetic_and_bits(self):
         cases = [
             ("SUB", 1, 2, 0xFFFF_FFFF),

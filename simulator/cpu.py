@@ -131,51 +131,51 @@ class CPU:
             raise ValueError(f"instruction is not 32 bits: {word}")
 
         opcode = (word >> 26) & 0x3F
-        first = (word >> 21) & 0x1F
-        second = (word >> 16) & 0x1F
-        third = (word >> 11) & 0x1F
+        dr = (word >> 21) & 0x1F
+        sr1 = (word >> 16) & 0x1F
+        sr2 = (word >> 11) & 0x1F
         imm16 = word & 0xFFFF
         next_pc = self.pc + 4
 
         if opcode in (DUPE, NOT):
             if imm16 != 0:
                 raise ValueError("DUPE/NOT has nonzero reserved bits")
-            value = self.read_reg(second)
-            self.write_reg(first, value if opcode == DUPE else ~value)
-        elif opcode == SET_LOW:
-            if second != 0:
-                raise ValueError("SET_LOW has nonzero reserved bits")
-            old = self.read_reg(first)
-            self.write_reg(first, (old & 0xFFFF_0000) | imm16)
-        elif opcode == SET_HIGH:
-            if second != 0:
-                raise ValueError("SET_HIGH has nonzero reserved bits")
-            old = self.read_reg(first)
-            self.write_reg(first, (imm16 << 16) | (old & 0xFFFF))
+            value = self.read_reg(sr1)
+            self.write_reg(dr, value if opcode == DUPE else ~value)
+        elif opcode in (SET_LOW, SET_HIGH):
+            if dr != sr1:
+                raise ValueError("SET_LOW/SET_HIGH requires SR1 equal to DR")
+            old = self.read_reg(sr1)
+            if opcode == SET_LOW:
+                result = (old & 0xFFFF_0000) | imm16
+            else:
+                result = (imm16 << 16) | (old & 0xFFFF)
+            self.write_reg(dr, result)
         elif opcode in (ADD, SUB, MUL, DIV, MOD, AND, OR, XOR,
                         LSHIFT, RSHIFT, RSHIFT_SIGN):
             if word & 0x7FF:
                 raise ValueError("binary operation has nonzero reserved bits")
-            result = binary_result(opcode, self.read_reg(second), self.read_reg(third))
-            self.write_reg(first, result)
+            result = binary_result(opcode, self.read_reg(sr1), self.read_reg(sr2))
+            self.write_reg(dr, result)
         elif opcode == ADD_CONST:
             # The embedded 16-bit value is signed; e.g. 0xFFFF means -1.
             signed_imm = imm16 if imm16 < 0x8000 else imm16 - 0x10000
-            self.write_reg(first, self.read_reg(second) + signed_imm)
+            self.write_reg(dr, self.read_reg(sr1) + signed_imm)
         elif opcode == READ:
             if imm16 != 0:
                 raise ValueError("READ has nonzero reserved bits")
-            self.write_reg(first, self.read_word(self.read_reg(second)))
+            self.write_reg(dr, self.read_word(self.read_reg(sr1)))
         elif opcode == READ_BYTE:
             if imm16 != 0:
                 raise ValueError("READ_BYTE has nonzero reserved bits")
-            self.write_reg(first, self.read_byte(self.read_reg(second)))
+            self.write_reg(dr, self.read_byte(self.read_reg(sr1)))
         elif opcode == WRITE:
-            if imm16 != 0:
+            if dr or word & 0x7FF:
                 raise ValueError("WRITE has nonzero reserved bits")
-            self.write_word(self.read_reg(second), self.read_reg(first))
+            self.write_word(self.read_reg(sr1), self.read_reg(sr2))
         elif opcode in (IF_EQ, IF_NE, IF_GT, IF_UGT):
-            left, right = self.read_reg(first), self.read_reg(second)
+            left, right = self.read_reg(sr1), self.read_reg(sr2)
+            count = (dr << 11) | (word & 0x7FF)
             if opcode == IF_EQ:
                 condition = left == right
             elif opcode == IF_NE:
@@ -184,8 +184,8 @@ class CPU:
                 condition = signed32(left) > signed32(right)
             else:
                 condition = left > right
-            if not condition and imm16:
-                next_pc += 4 * imm16
+            if not condition and count:
+                next_pc += 4 * count
                 self._check_program_address(next_pc)
         elif opcode == GHOST:
             if (word >> 16) & 0x3FF:
@@ -200,20 +200,17 @@ class CPU:
                 raise ValueError("REPEAT count must be at least one")
             next_pc = self.pc - 4 * imm16
             self._check_program_address(next_pc)
-        elif opcode in (LEAP, COUNT):
+        elif opcode == COUNT:
             if word & 0x1F_FFFF:
-                raise ValueError("LEAP/COUNT has nonzero reserved bits")
-            if opcode == LEAP:
-                next_pc = self.read_reg(first)
-                self._check_program_address(next_pc)
-            else:
-                self.write_reg(first, self.pc)
-        elif opcode == CALL:
-            if imm16 != 0:
-                raise ValueError("CALL has nonzero reserved bits")
-            target = self.read_reg(first)
+                raise ValueError("COUNT has nonzero reserved bits")
+            self.write_reg(dr, self.pc)
+        elif opcode in (LEAP, CALL):
+            if imm16 or (opcode == LEAP and dr):
+                raise ValueError("LEAP/CALL has nonzero reserved bits")
+            target = self.read_reg(sr1)
             self._check_program_address(target)
-            self.write_reg(second, next_pc)
+            if opcode == CALL:
+                self.write_reg(dr, next_pc)
             next_pc = target
         elif opcode in (HALT, FAIL):
             if word & 0x03FF_FFFF:

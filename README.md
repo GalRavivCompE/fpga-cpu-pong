@@ -25,7 +25,7 @@ Stopped at byte PC: 44
 - **Control flow.** A conditional can skip a fixed number of instructions. In the list loop, `IF_EQ R3, R0, 1` lets the following `GHOST done` execute when the remaining count reaches zero. Otherwise the CPU skips the jump and processes another item. [Loop walkthrough](docs/simulation/list-sum.md)
 - **Assembly and execution.** The assembler records labels on its first pass and encodes instructions on its second. The simulator fetches those words using a byte-addressed program counter and provides a separate byte-addressed data RAM. [Assembler](simulator/assembler.py) · [Simulator](simulator/cpu.py)
 
-The 13 automated tests exercise cases including empty lists, arithmetic wraparound, signed division, byte order, and a function call that uses the same register for its target and return address. [Instruction tests](simulator/test_full_isa.py) · [Memory and list tests](simulator/test_list_sum.py)
+The automated tests exercise cases including empty lists, arithmetic wraparound, signed division, byte order, and a function call that uses the same register for its target and return address. [Instruction tests](simulator/test_full_isa.py) · [Memory and list tests](simulator/test_list_sum.py)
 
 ## Hardware milestone
 

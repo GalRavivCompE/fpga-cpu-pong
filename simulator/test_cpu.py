@@ -16,7 +16,7 @@ class FirstSliceTests(unittest.TestCase):
                          (0, 7, 12))
 
     def test_r0_ignores_writes_and_set_low_preserves_high_half(self):
-        cpu = CPU([0x0420_0007])  # SET_LOW R1, 7
+        cpu = CPU([0x0421_0007])  # SET_LOW R1, 7
         cpu.write_reg(0, 99)
         cpu.write_reg(1, 0xABCD_1234)
         cpu.step()
