@@ -41,6 +41,21 @@ iverilog -g2012 -s register_file_tb -o build/register_file rtl/register_file.sv 
 
 Expected output is `PASS: 8 register file cycles`. In `build/register_file.vcd`, both ports sample R5 at 65 ns while the write port updates it from 12 to 25. Both outputs show 12 after that edge and 25 after the next edge at 75 ns.
 
+## Combinational ALU
+
+The [ALU](rtl/alu.sv) implements 15 operations. Signed division truncates toward zero, so −7 divided by 2 gives −3 with remainder −1. A zero divisor or reserved operation asserts `error` and returns zero. The future controller must suppress writeback on error.
+
+Run the [testbench](tb/alu_tb.sv) with Icarus Verilog from the repository root.
+
+```sh
+mkdir -p build
+PYTHONPATH=simulator python3 tb/alu_vectors.py > build/alu_vectors.txt
+iverilog -g2012 -s alu_tb -o build/alu rtl/alu_pkg.sv rtl/alu.sv tb/alu_tb.sv
+(cd build && vvp alu)
+```
+
+The [vector generator](tb/alu_vectors.py) uses the Python ISA model for normal results and explicit expectations for error cases. The testbench passed 1,816 checks across 15 operations and the reserved code. FPGA timing and area remain unmeasured.
+
 ## Hardware milestone
 
 The next milestone is to implement a CPU subset in HDL and compare its instruction trace with the Python model. FPGA execution, memory-mapped buttons and LEDs, and the game are planned. The [decision log](docs/project/decisions.md) records the architecture tradeoffs, and the [progress log](docs/project/progress.md) tracks what has run.

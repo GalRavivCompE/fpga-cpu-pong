@@ -54,6 +54,10 @@ The public repository at [GalRavivCompE/fpga-cpu-pong](https://github.com/GalRav
 
 The first SystemVerilog module passed eight test cycles in Icarus Verilog 12.0. The testbench checks independent reads, R0, disabled writes, R31 and same-address collisions. The waveform confirms read-first behavior on both ports. See the [simulation commands](../../README.md#systemverilog-register-file). Synthesis and board testing are pending.
 
+## 2026-12-18 — combinational ALU
+
+All 15 operations passed [RTL simulation](../../README.md#combinational-alu) across 121 operand pairs per operation plus one reserved-code check. Signed casts on both inputs make division and remainder follow the ISA. The divider currently uses combinational logic.
+
 ## Milestone entry template
 
 Template for future milestone entries:
