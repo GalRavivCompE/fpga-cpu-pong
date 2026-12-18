@@ -41,24 +41,6 @@ iverilog -g2012 -s register_file_tb -o build/register_file rtl/register_file.sv 
 
 Expected output is `PASS: 8 register file cycles`. In `build/register_file.vcd`, both ports sample R5 at 65 ns while the write port updates it from 12 to 25. Both outputs show 12 after that edge and 25 after the next edge at 75 ns.
 
-### Compare read timing
-
-The [comparison testbench](tb/register_file_compare_tb.sv) drives three implementations with identical inputs. All three write on the rising edge. With R5 selected on port 1, the test writes 25 over 12 at 25 ns.
-
-| Read implementation | After 25 ns rising edge | After 30 ns falling edge | After 35 ns rising edge |
-| --- | ---: | ---: | ---: |
-| [Rising edge](rtl/register_file.sv) | 12 | 12 | 25 |
-| [Combinational](rtl/register_file_async.sv) | 25 | 25 | 25 |
-| [Falling edge](rtl/register_file_negedge.sv) | 12 | 25 | 25 |
-
-```sh
-mkdir -p build
-iverilog -g2012 -s register_file_compare_tb -o build/compare rtl/register_file*.sv tb/register_file_compare_tb.sv
-(cd build && vvp compare)
-```
-
-Inspect `build/compare.vcd` for the three outputs. These timestamps come from the testbench clock. A falling-edge read gives logic feeding the next rising edge roughly half a period at 50% duty cycle. FPGA resource use and achievable clock frequency still need measurement.
-
 ## Hardware milestone
 
 The next milestone is to implement a CPU subset in HDL and compare its instruction trace with the Python model. FPGA execution, memory-mapped buttons and LEDs, and the game are planned. The [decision log](docs/project/decisions.md) records the architecture tradeoffs, and the [progress log](docs/project/progress.md) tracks what has run.
