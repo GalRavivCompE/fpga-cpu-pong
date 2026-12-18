@@ -27,6 +27,20 @@ Stopped at byte PC: 44
 
 The automated tests exercise cases including empty lists, arithmetic wraparound, signed division, byte order, and a function call that uses the same register for its target and return address. [Instruction tests](simulator/test_full_isa.py) · [Memory and list tests](simulator/test_list_sum.py)
 
+## SystemVerilog register file
+
+The [register file](rtl/register_file.sv) has two synchronous read ports and one write port. R0 always reads as zero. Software initializes R1–R31 before use.
+
+Run the [testbench](tb/register_file_tb.sv) from the repository root with Icarus Verilog.
+
+```sh
+mkdir -p build
+iverilog -g2012 -s register_file_tb -o build/register_file rtl/register_file.sv tb/register_file_tb.sv
+(cd build && vvp register_file)
+```
+
+Expected output is `PASS: 8 register file cycles`. In `build/register_file.vcd`, both ports sample R5 at 65 ns while the write port updates it from 12 to 25. Both outputs show 12 after that edge and 25 after the next edge at 75 ns.
+
 ## Hardware milestone
 
 The next milestone is to implement a CPU subset in HDL and compare its instruction trace with the Python model. FPGA execution, memory-mapped buttons and LEDs, and the game are planned. The [decision log](docs/project/decisions.md) records the architecture tradeoffs, and the [progress log](docs/project/progress.md) tracks what has run.

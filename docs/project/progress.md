@@ -50,6 +50,10 @@ The public repository at [GalRavivCompE/fpga-cpu-pong](https://github.com/GalRav
 
 **Python simulation.** Updated the assembler, decoder and hand-encoded program. The tests check exact words, a 2049-instruction conditional skip and a call with distinct target and link registers. Older binaries need reassembly. The hardware timing impact remains open.
 
+## 2026-12-18 — register file verified in RTL simulation
+
+The first SystemVerilog module passed eight test cycles in Icarus Verilog 12.0. The testbench checks independent reads, R0, disabled writes, R31 and same-address collisions. The waveform confirms read-first behavior on both ports. See the [simulation commands](../../README.md#systemverilog-register-file). Synthesis and board testing are pending.
+
 ## Milestone entry template
 
 Template for future milestone entries:
