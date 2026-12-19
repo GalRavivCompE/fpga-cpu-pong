@@ -1,6 +1,6 @@
 # Instruction set reference (draft)
 
-**Status: candidate ISA implemented in Python.** The [simulator and assembler](../simulation/list-sum.md) support all 30 instructions. RTL and FPGA verification are future milestones. See the [example programs](examples.md), [decision log](../project/decisions.md), and [ISA comparisons](comparisons.md) for context.
+**Candidate ISA.** The [simulator and assembler](../simulation/list-sum.md) support 30 instructions. ROL is the planned 31st instruction. See the [example programs](examples.md), [decision log](../project/decisions.md), and [ISA comparisons](comparisons.md) for context.
 
 ## Machine and notation
 
@@ -15,7 +15,7 @@
 | Values and arithmetic | Logic and shifts | Memory and control |
 | --- | --- | --- |
 | [SET_LOW](#set_low), [SET_HIGH](#set_high), [DUPE](#dupe) | [AND](#and), [OR](#or), [XOR](#xor), [NOT](#not) | [READ](#read), [READ_BYTE](#read_byte), [WRITE](#write) |
-| [ADD](#add), [SUB](#sub), [MUL](#mul) | [LSHIFT](#lshift), [RSHIFT](#rshift), [RSHIFT_SIGN](#rshift_sign) | [IF_EQ](#if_eq), [IF_NE](#if_ne), [IF_GT](#if_gt), [IF_UGT](#if_ugt) |
+| [ADD](#add), [SUB](#sub), [MUL](#mul) | [LSHIFT](#lshift), [RSHIFT](#rshift), [RSHIFT_SIGN](#rshift_sign), [ROL](#rol) | [IF_EQ](#if_eq), [IF_NE](#if_ne), [IF_GT](#if_gt), [IF_UGT](#if_ugt) |
 | [DIV](#div), [MOD](#mod), [ADD_CONST](#add_const) | | [GHOST](#ghost), [REPEAT](#repeat), [LEAP](#leap), [CALL](#call), [COUNT](#count), [HALT](#halt), [FAIL](#fail) |
 
 ## Binary encoding (candidate v1)
@@ -49,6 +49,7 @@ Opcode IDs are grouped by purpose for readability. The grouping does not add hid
 | --- | --- |
 | `0x01`–`0x09` | `SET_LOW`, `SET_HIGH`, `DUPE`, `ADD`, `SUB`, `MUL`, `DIV`, `MOD`, `ADD_CONST` |
 | `0x10`–`0x16` | `AND`, `OR`, `XOR`, `NOT`, `LSHIFT`, `RSHIFT`, `RSHIFT_SIGN` |
+| `0x17` | `ROL` (planned) |
 | `0x20`–`0x22` | `READ`, `READ_BYTE`, `WRITE` |
 | `0x28`–`0x2B` | `IF_EQ`, `IF_NE`, `IF_GT`, `IF_UGT` |
 | `0x30`–`0x36` | `GHOST`, `REPEAT`, `LEAP`, `CALL`, `COUNT`, `HALT`, `FAIL` |
@@ -159,6 +160,12 @@ After reset, only R0 has a guaranteed register value. Use `ADD_CONST R1, R0, -1`
 **Syntax:** `RSHIFT_SIGN dst, src1, src2`
 
 **Effect:** Shift the 32-bit value in `src1` right by the unsigned distance in `src2`, copying the old top bit into the newly opened positions. A distance of zero copies `src1`; a distance of 32 or more gives all zeros if the old top bit was zero, or all ones if it was one. This is arithmetic right shift of a two's-complement value.
+
+### ROL
+
+**Planned** · ISA opcode `0x17` · ALU control `1111`
+
+`ROL dst, src1, src2` uses the three-register format. Rotate the 32 bits of src1 left by the unsigned value in src2 modulo 32. Bits leaving the high end wrap to the low end. A full turn preserves the input. For example, rotating `0x80000001` left once yields `0x00000003`. Every distance is valid.
 
 ## Memory
 

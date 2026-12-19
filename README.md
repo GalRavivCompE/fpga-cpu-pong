@@ -1,6 +1,6 @@
 # Custom 32-bit ISA and CPU Simulator
 
-I designed a 32-bit instruction set architecture (ISA) to learn how a CPU executes software, from the bits that encode an instruction to the register or memory location it changes. The Python assembler and simulator support all 30 instructions. My hardware goal is to run a game such as Pong on an FPGA, with the game logic written in my assembly language.
+I designed a 32-bit instruction set architecture (ISA) to learn how a CPU executes software, from the bits that encode an instruction to the register or memory location it changes. The Python assembler and simulator support 30 instructions. [Rotate left](docs/isa/reference.md#rol) is planned. My hardware goal is to run a game such as Pong on an FPGA, with the game logic written in my assembly language.
 
 ## Run the list-sum demo
 
@@ -43,7 +43,7 @@ Expected output is `PASS: 8 register file cycles`. In `build/register_file.vcd`,
 
 ## Combinational ALU
 
-The [ALU](rtl/alu.sv) implements 15 operations. Signed division truncates toward zero, so −7 divided by 2 gives −3 with remainder −1. A zero divisor or reserved operation asserts `error` and returns zero. The future controller must suppress writeback on error.
+The [ALU](rtl/alu.sv) implements 15 operations. Signed division truncates toward zero, so −7 divided by 2 gives −3 with remainder −1. A zero divisor or the pending ROL operation asserts `error` and returns zero. The future controller must suppress writeback on error.
 
 Run the [testbench](tb/alu_tb.sv) with Icarus Verilog from the repository root.
 

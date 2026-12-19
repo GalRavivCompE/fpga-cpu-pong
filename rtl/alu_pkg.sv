@@ -15,7 +15,7 @@ package alu_pkg;
         ALU_RSHIFT_SIGN = 4'b1011,
         ALU_EQ          = 4'b1100,
         ALU_GT          = 4'b1101,
-        ALU_UGT         = 4'b1110
-        // 4'b1111 is reserved.
+        ALU_UGT         = 4'b1110,
+        ALU_ROL         = 4'b1111
     } alu_op_t;
 endpackage
